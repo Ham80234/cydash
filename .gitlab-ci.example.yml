@@ -1,0 +1,38 @@
+# Copy this job into your project's .gitlab-ci.yml to run Cypress specs
+# dynamically balanced across parallel GitLab CI runners via CyDash.
+#
+# Required CI/CD Variables (Settings -> CI/CD -> Variables):
+#   CYDASH_API_URL      e.g. https://cydash.internal.example.com
+#   CYDASH_RECORD_KEY   Project record key from CyDash Settings
+
+stages:
+  - test
+
+cypress:e2e:
+  stage: test
+  image: cypress/browsers:node-22.11.0-chrome-130.0.6723.69-1-ff-132.0-edge-130.0.2849.56-1
+  parallel: 4
+  variables:
+    CYDASH_GROUP: "e2e"
+    CYDASH_BROWSER: "chrome"
+  before_script:
+    - npm ci --prefer-offline
+  script:
+    # Each parallel node joins the same CI_PIPELINE_ID run and pulls the
+    # longest remaining spec (LPT scheduling) until the queue is drained.
+    - >
+      npx cydash-runner
+      --api "$CYDASH_API_URL"
+      --key "$CYDASH_RECORD_KEY"
+      --group "$CYDASH_GROUP"
+      --browser "$CYDASH_BROWSER"
+      --spec-dir cypress/e2e
+  artifacts:
+    when: on_failure
+    expire_in: 7 days
+    paths:
+      - cypress/screenshots/
+      - cypress/videos/
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

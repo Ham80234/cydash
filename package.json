@@ -1,0 +1,32 @@
+{
+  "name": "cydash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cypress parallel test orchestrator and dashboard for GitLab CI/CD",
+  "workspaces": [
+    "packages/server",
+    "packages/runner",
+    "packages/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@cydash/server && npm run build --workspace=@cydash/runner && npm run build --workspace=@cydash/web",
+    "build:server": "npm run build --workspace=@cydash/server",
+    "build:runner": "npm run build --workspace=@cydash/runner",
+    "build:web": "npm run build --workspace=@cydash/web",
+    "dev": "npm run build:web && npm run dev --workspace=@cydash/server",
+    "dev:server": "npm run dev --workspace=@cydash/server",
+    "dev:web": "npm run dev --workspace=@cydash/web",
+    "start": "npm run start --workspace=@cydash/server",
+    "seed": "npm run seed --workspace=@cydash/server",
+    "test": "npm run test --workspace=@cydash/server"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@11.10.0": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "esbuild@0.25.12": true
+  }
+}

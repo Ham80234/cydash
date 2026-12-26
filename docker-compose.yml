@@ -1,0 +1,24 @@
+services:
+  cydash:
+    build: .
+    container_name: cydash
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: "4000"
+      BASE_URL: "http://localhost:4000"
+      DB_PATH: "/data/cydash.sqlite"
+      ARTIFACTS_DIR: "/data/artifacts"
+      STORAGE_DRIVER: "local"
+      SEED_DEMO_DATA: "true"
+      WORKER_LEASE_TIMEOUT_SEC: "180"
+      MAX_SPEC_RETRIES: "2"
+      GITLAB_URL: "https://gitlab.com"
+      # GITLAB_TOKEN: "glpat-..."
+      # GITLAB_WEBHOOK_SECRET: "your-secret"
+    volumes:
+      - cydash-data:/data
+
+volumes:
+  cydash-data:
